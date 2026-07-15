@@ -572,6 +572,17 @@ async function generateResultCanvas() {
   return canvas;
 }
 
+function triggerBlobDownload(blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "aura-reading.png";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 downloadBtn.addEventListener("click", async () => {
   if (downloadBtn.disabled) return;
   const originalText = downloadBtn.textContent;
@@ -579,16 +590,25 @@ downloadBtn.addEventListener("click", async () => {
   downloadBtn.textContent = currentLang === "zh" ? "產生中..." : "Generating...";
   try {
     const canvas = await generateResultCanvas();
-    canvas.toBlob(blob => {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "aura-reading.png";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    }, "image/png");
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    const file = new File([blob], "aura-reading.png", { type: "image/png" });
+
+    // 用「瀏覽器是否支援分享檔案」判斷，而不是猜測裝置種類：
+    // 支援的話（多半是手機瀏覽器）跳出原生分享選單，可以直接存相簿或轉傳；不支援就照舊直接下載檔案
+    const canUseShare = navigator.canShare && navigator.canShare({ files: [file] });
+    if (canUseShare) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: "Aura",
+          text: currentLang === "zh" ? "我的塔羅牌閱讀結果" : "My Aura tarot reading",
+        });
+      } catch (shareErr) {
+        if (shareErr.name !== "AbortError") triggerBlobDownload(blob); // 使用者自己取消分享就不用做任何事
+      }
+    } else {
+      triggerBlobDownload(blob);
+    }
   } finally {
     downloadBtn.disabled = false;
     downloadBtn.textContent = originalText;

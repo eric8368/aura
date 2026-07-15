@@ -445,4 +445,9 @@ body.mobile-preview #page-content {
   .btn-row { gap: 10px; }
   .reading-col,
   .indicator-row .reading-col { max-width: min(300px, 92vw); }
+
+  /* 手機預覽按鈕只給桌面用；真正的手機螢幕（視窗夠窄）直接不顯示，
+     並且多留一點頂部空間，避免固定定位的語言切換按鈕跟標題文字疊在一起 */
+  #mobile-toggle { display: none; }
+  #page-content { padding-top: 64px; }
 }
