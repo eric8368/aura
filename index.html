@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aura</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="toggle-group">
+    <button id="mobile-toggle" class="lang-toggle">📱 手機預覽</button>
+    <button id="lang-toggle" class="lang-toggle">EN</button>
+  </div>
+
+  <div id="page-content">
+    <header class="app-header">
+      <h1>✦ Aura ✦</h1>
+    </header>
+
+    <div class="prompt-bar">
+      <p id="prompt" class="subtitle">靜下心，想著你的問題</p>
+    </div>
+
+    <main>
+      <div class="deck-wrap">
+        <div id="deck" class="deck"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="reshuffle-btn" class="draw-btn">重新洗牌</button>
+        <button id="prompt-btn" class="draw-btn secondary-btn" disabled>產生 Prompt</button>
+        <button id="download-btn" class="draw-btn secondary-btn" disabled>下載結果</button>
+      </div>
+
+      <div class="indicator-row">
+        <div class="reading-col">
+          <div class="spread-label" id="indicator-label">指引牌</div>
+          <div class="card-slot" id="indicator-slot">
+            <div class="card back">
+              <div class="face back-face"><div class="back-symbol">✦</div></div>
+              <div class="face front-face"></div>
+            </div>
+          </div>
+          <div class="reading-text" id="indicator-text"></div>
+        </div>
+      </div>
+
+      <div class="reading-row locked" id="reading-row">
+        <div class="reading-col">
+          <div class="spread-label" id="spread-label-0">？</div>
+          <div class="card-slot" data-index="0">
+            <div class="card back">
+              <div class="face back-face"><div class="back-symbol">✦</div></div>
+              <div class="face front-face"></div>
+            </div>
+          </div>
+          <div class="reading-text" id="reading-0"></div>
+        </div>
+        <div class="reading-col">
+          <div class="spread-label" id="spread-label-1">？</div>
+          <div class="card-slot" data-index="1">
+            <div class="card back">
+              <div class="face back-face"><div class="back-symbol">✦</div></div>
+              <div class="face front-face"></div>
+            </div>
+          </div>
+          <div class="reading-text" id="reading-1"></div>
+        </div>
+        <div class="reading-col">
+          <div class="spread-label" id="spread-label-2">？</div>
+          <div class="card-slot" data-index="2">
+            <div class="card back">
+              <div class="face back-face"><div class="back-symbol">✦</div></div>
+              <div class="face front-face"></div>
+            </div>
+          </div>
+          <div class="reading-text" id="reading-2"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="cards-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
