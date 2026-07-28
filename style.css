@@ -72,6 +72,21 @@ main {
   border-color: var(--accent);
 }
 
+.version-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%23f0d896' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 10px 7px;
+}
+
+.version-select option {
+  background: #1c1630;
+  color: var(--accent-light);
+}
+
 /* 手機預覽：不管實際視窗多寬，都強制套用手機版尺寸，並用一個手機外框把內容包起來 */
 body.mobile-preview {
   --card-w: 110px;

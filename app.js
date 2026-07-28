@@ -27,6 +27,8 @@ const I18N = {
     allRevealed: "解讀完成！可以點「產生 Prompt」複製給 AI，或重新洗牌再抽一次",
     elementWord: "元素｜",
     spreadWord: "牌陣",
+    spreadV1Option: "牌陣 v1",
+    spreadV2Option: "牌陣 v2",
     promptHeader: "我抽了塔羅牌，想請你幫我解讀，以下是這次的抽牌結果：",
     promptFooter: "請根據以上三張牌的牌意，並結合牌陣的提問角度，給我一段完整、具體的解讀與建議。",
   },
@@ -51,6 +53,8 @@ const I18N = {
     allRevealed: "Reading complete! Click “Generate Prompt” to copy for AI, or reshuffle to try again",
     elementWord: " Element | ",
     spreadWord: "Spread",
+    spreadV1Option: "Spread v1",
+    spreadV2Option: "Spread v2",
     promptHeader: "I drew some tarot cards and would like your help interpreting them. Here is the result of this reading:",
     promptFooter: "Based on the meanings of these three cards and the spread's guiding question, please give me a complete and specific interpretation with advice.",
   },
@@ -64,58 +68,115 @@ function t(key, ...args) {
 }
 
 // 元素定陣系統：由指引牌的花色（或大阿爾克那）決定接下來三個格子的意義
-const ELEMENT_SPREADS = {
-  Wands: {
-    icon: "🔥",
-    element: { zh: "火", en: "Fire" },
-    name: { zh: "解題行動流", en: "Action & Breakthrough Flow" },
-    positions: {
-      zh: ["目前的阻礙/現況", "你該採取的具體行動", "行動後的突破與結果"],
-      en: ["Current obstacle / situation", "The concrete action you should take", "The breakthrough & result"],
+// 有兩套版本可切換，兩套的 key（Wands/Cups/Swords/Pentacles/Major）結構一樣，差別只在措辭
+const SPREAD_SETS = {
+  v1: {
+    Wands: {
+      icon: "🔥",
+      element: { zh: "火", en: "Fire" },
+      name: { zh: "解題行動流", en: "Action & Breakthrough Flow" },
+      positions: {
+        zh: ["目前的阻礙/現況", "你該採取的具體行動", "行動後的突破與結果"],
+        en: ["Current obstacle / situation", "The concrete action you should take", "The breakthrough & result"],
+      },
+      mantra: { zh: "別想了，這件事需要動起來解決！", en: "Stop overthinking — this needs action now!" },
     },
-    mantra: { zh: "別想了，這件事需要動起來解決！", en: "Stop overthinking — this needs action now!" },
+    Cups: {
+      icon: "💧",
+      element: { zh: "水", en: "Water" },
+      name: { zh: "關係與情緒流", en: "Relationship & Emotion Flow" },
+      positions: {
+        zh: ["你的真實感受/狀態", "對方的感受／情感盲點", "如何療癒或改善互動"],
+        en: ["Your true feelings / state", "The other person's feelings / emotional blind spot", "How to heal or improve the connection"],
+      },
+      mantra: { zh: "先處理心情，再處理事情。", en: "Deal with the feelings first, the situation second." },
+    },
+    Swords: {
+      icon: "🌪️",
+      element: { zh: "風", en: "Air" },
+      name: { zh: "抉擇與盲點流", en: "Clarity & Decision Flow" },
+      positions: {
+        zh: ["你以為的真相", "客觀的事實", "理性的建議"],
+        en: ["What you assume is true", "The objective facts", "A rational recommendation"],
+      },
+      mantra: { zh: "你現在腦袋太亂了，我們用最理智的方式攤開來看。", en: "Your mind is too tangled right now — let's lay it out logically." },
+    },
+    Pentacles: {
+      icon: "🪨",
+      element: { zh: "土", en: "Earth" },
+      name: { zh: "時間發展流", en: "Timeline Flow" },
+      positions: {
+        zh: ["過去的基礎/起因", "現在的具體狀況", "未來的現實走向"],
+        en: ["The past foundation / cause", "The present concrete situation", "The likely future direction"],
+      },
+      mantra: { zh: "這件事有它的自然生長週期，我們來看看進度條走到哪了。", en: "This has its own natural timeline — let's see how far along it is." },
+    },
+    Major: {
+      icon: "🌟",
+      element: { zh: "大阿爾克那", en: "Major Arcana" },
+      name: { zh: "深度自我探索流", en: "Deep Self-Discovery Flow" },
+      positions: {
+        zh: ["宇宙要給你的考驗是什麼？", "你必須澈底放下/改變的舊模式", "這堂課最終會帶給你的成長"],
+        en: ["What test is the universe giving you?", "The old pattern you must fully release or change", "The growth this lesson will ultimately bring"],
+      },
+      mantra: { zh: "這是一個人生大關卡，請用更高的視角來看待它！", en: "This is a major life turning point — view it from a higher perspective!" },
+    },
   },
-  Cups: {
-    icon: "💧",
-    element: { zh: "水", en: "Water" },
-    name: { zh: "關係與情緒流", en: "Relationship & Emotion Flow" },
-    positions: {
-      zh: ["你的真實感受/狀態", "對方的感受／情感盲點", "如何療癒或改善互動"],
-      en: ["Your true feelings / state", "The other person's feelings / emotional blind spot", "How to heal or improve the connection"],
+  v2: {
+    Wands: {
+      icon: "🔥",
+      element: { zh: "火", en: "Fire" },
+      name: { zh: "專案/行動", en: "Project / Action" },
+      positions: {
+        zh: ["具體卡關的環節", "第一步該做的動作", "短期可見的成效"],
+        en: ["The specific point where you're stuck", "The first action you should take", "The short-term visible result"],
+      },
+      mantra: { zh: "", en: "" },
     },
-    mantra: { zh: "先處理心情，再處理事情。", en: "Deal with the feelings first, the situation second." },
-  },
-  Swords: {
-    icon: "🌪️",
-    element: { zh: "風", en: "Air" },
-    name: { zh: "抉擇與盲點流", en: "Clarity & Decision Flow" },
-    positions: {
-      zh: ["你以為的真相", "客觀的事實", "理性的建議"],
-      en: ["What you assume is true", "The objective facts", "A rational recommendation"],
+    Cups: {
+      icon: "💧",
+      element: { zh: "水", en: "Water" },
+      name: { zh: "關係/人際", en: "Relationship / People" },
+      positions: {
+        zh: ["雙方實際的互動模式", "該說的話或該做的表達", "關係實質上的變化"],
+        en: ["How you two actually interact", "What you should say or express", "The real change in the relationship"],
+      },
+      mantra: { zh: "", en: "" },
     },
-    mantra: { zh: "你現在腦袋太亂了，我們用最理智的方式攤開來看。", en: "Your mind is too tangled right now — let's lay it out logically." },
-  },
-  Pentacles: {
-    icon: "🪨",
-    element: { zh: "土", en: "Earth" },
-    name: { zh: "時間發展流", en: "Timeline Flow" },
-    positions: {
-      zh: ["過去的基礎/起因", "現在的具體狀況", "未來的現實走向"],
-      en: ["The past foundation / cause", "The present concrete situation", "The likely future direction"],
+    Swords: {
+      icon: "🌪️",
+      element: { zh: "風", en: "Air" },
+      name: { zh: "抉擇/策略", en: "Decision / Strategy" },
+      positions: {
+        zh: ["必須立刻停止的行為", "需要收集的關鍵資訊", "執行決策後的影響"],
+        en: ["The behavior you must stop right now", "The key information you need to gather", "The impact after acting on the decision"],
+      },
+      mantra: { zh: "", en: "" },
     },
-    mantra: { zh: "這件事有它的自然生長週期，我們來看看進度條走到哪了。", en: "This has its own natural timeline — let's see how far along it is." },
-  },
-  Major: {
-    icon: "🌟",
-    element: { zh: "大阿爾克那", en: "Major Arcana" },
-    name: { zh: "深度自我探索流", en: "Deep Self-Discovery Flow" },
-    positions: {
-      zh: ["宇宙要給你的考驗是什麼？", "你必須澈底放下/改變的舊模式", "這堂課最終會帶給你的成長"],
-      en: ["What test is the universe giving you?", "The old pattern you must fully release or change", "The growth this lesson will ultimately bring"],
+    Pentacles: {
+      icon: "🪨",
+      element: { zh: "土", en: "Earth" },
+      name: { zh: "金錢/工作", en: "Money / Work" },
+      positions: {
+        zh: ["目前手邊可動用的資源", "資源與時間該投入在哪", "實際的物質回報或損失"],
+        en: ["The resources currently at your disposal", "Where to invest your resources and time", "The real material gain or loss"],
+      },
+      mantra: { zh: "", en: "" },
     },
-    mantra: { zh: "這是一個人生大關卡，請用更高的視角來看待它！", en: "This is a major life turning point — view it from a higher perspective!" },
+    Major: {
+      icon: "🌟",
+      element: { zh: "大牌", en: "Major Arcana" },
+      name: { zh: "重大轉折", en: "Major Turning Point" },
+      positions: {
+        zh: ["無法控制的外部環境", "你可以掌控的具體作為", "最終達到的實質定位"],
+        en: ["The external circumstances beyond your control", "The concrete action within your control", "The actual position you'll ultimately reach"],
+      },
+      mantra: { zh: "", en: "" },
+    },
   },
 };
+
+let spreadVersion = localStorage.getItem("auraSpreadVersion") === "v2" ? "v2" : "v1";
 
 function getSpreadKey(cardData) {
   if (cardData.file.startsWith("Wands")) return "Wands";
@@ -147,6 +208,7 @@ const downloadBtn = document.getElementById("download-btn");
 const promptEl = document.getElementById("prompt");
 const langToggleBtn = document.getElementById("lang-toggle");
 const mobileToggleBtn = document.getElementById("mobile-toggle");
+const versionSelectEl = document.getElementById("spread-version-select");
 
 let deck = [];
 let indicatorCard = null; // 指引牌，決定牌陣方向
@@ -361,14 +423,19 @@ slots.forEach((slotEl, i) => {
   });
 });
 
-// 指引牌翻開後，依它的花色（或大阿爾克那）決定接下來三格的意義，這三張牌其實已經選好了，只是還沒翻開
-function applySpread(cardData) {
+// 依指引牌的花色（或大阿爾克那）+ 目前選的牌陣版本，計算並畫出牌陣內容
+// 拆成獨立函式是因為切換牌陣版本時也要能重新套用，但不能動到翻牌進度或提示文字
+function computeAndRenderSpread(cardData) {
   const key = getSpreadKey(cardData);
-  currentSpread = ELEMENT_SPREADS[key];
+  currentSpread = SPREAD_SETS[spreadVersion][key];
 
   spreadLabelEls.forEach((el, i) => { el.textContent = currentSpread.positions[currentLang][i]; });
   renderIndicatorText();
+}
 
+// 指引牌翻開後才會呼叫：計算牌陣、解鎖下方三格、更新提示文字，這三張牌其實已經選好了，只是還沒翻開
+function applySpread(cardData) {
+  computeAndRenderSpread(cardData);
   readingRowEl.classList.remove("locked");
   setPromptState("revealFirst");
 }
@@ -378,10 +445,14 @@ function renderIndicatorText() {
   indicatorTextEl.innerHTML = "";
   const h3 = document.createElement("h3");
   h3.textContent = `${currentSpread.icon} ${currentSpread.element[currentLang]}${t("elementWord")}${currentSpread.name[currentLang]}`;
-  const p = document.createElement("p");
-  p.textContent = currentSpread.mantra[currentLang];
   indicatorTextEl.appendChild(h3);
-  indicatorTextEl.appendChild(p);
+
+  const mantra = currentSpread.mantra[currentLang];
+  if (mantra) {
+    const p = document.createElement("p");
+    p.textContent = mantra;
+    indicatorTextEl.appendChild(p);
+  }
 }
 
 // --- 牌意（直接顯示在對應牌的正下方） ---
@@ -410,7 +481,10 @@ function buildPrompt() {
   lines.push(t("promptHeader"));
   lines.push("");
   lines.push(`${bracket(t("spreadWord"))}${currentSpread.icon} ${currentSpread.element[currentLang]}${t("elementWord")}${currentSpread.name[currentLang]}`);
-  lines.push(currentLang === "zh" ? `（${currentSpread.mantra.zh}）` : `(${currentSpread.mantra.en})`);
+  const mantra = currentSpread.mantra[currentLang];
+  if (mantra) {
+    lines.push(currentLang === "zh" ? `（${mantra}）` : `(${mantra})`);
+  }
   lines.push("");
   lines.push(`${bracket(t("indicatorLabel"))}${cardName(indicatorCard)}`);
   lines.push("");
@@ -624,6 +698,8 @@ function applyLanguage() {
   reshuffleBtn.textContent = t("reshuffle");
   langToggleBtn.textContent = t("langToggle");
   mobileToggleBtn.textContent = t("mobilePreview");
+  versionSelectEl.options[0].textContent = t("spreadV1Option");
+  versionSelectEl.options[1].textContent = t("spreadV2Option");
 
   if (!promptBtnTempState) {
     promptBtn.textContent = t("generatePrompt");
@@ -651,6 +727,18 @@ function setLanguage(lang) {
 
 langToggleBtn.addEventListener("click", () => {
   setLanguage(currentLang === "zh" ? "en" : "zh");
+});
+
+// --- 牌陣版本切換：只換措辭用的資料表，不影響目前的翻牌進度 ---
+
+versionSelectEl.value = spreadVersion;
+
+versionSelectEl.addEventListener("change", () => {
+  spreadVersion = versionSelectEl.value;
+  localStorage.setItem("auraSpreadVersion", spreadVersion);
+  if (indicatorRevealed) {
+    computeAndRenderSpread(indicatorCard); // 指引牌已經翻開的話，直接用新版本重新畫出牌陣內容
+  }
 });
 
 // --- 手機預覽：強制套用手機版樣式並用手機外框包住內容，方便在電腦上預覽 ---
