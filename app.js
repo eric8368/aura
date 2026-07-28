@@ -176,7 +176,7 @@ const SPREAD_SETS = {
   },
 };
 
-let spreadVersion = localStorage.getItem("auraSpreadVersion") === "v2" ? "v2" : "v1";
+let spreadVersion = localStorage.getItem("auraSpreadVersion") === "v1" ? "v1" : "v2";
 
 function getSpreadKey(cardData) {
   if (cardData.file.startsWith("Wands")) return "Wands";
